@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1628" />
+  <meta name="description" content="Correo Sonne México - Accede a tu correo corporativo" />
+
+  <!-- PWA Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sonne Correo" />
+  <meta name="application-name" content="Sonne Correo" />
+  <meta name="msapplication-TileColor" content="#0a1628" />
+
+  <title>Sonne Correo</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+
+  <!-- Apple Splash Screens -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+    :root {
+      --bg-deep:    #060d1a;
+      --bg-mid:     #0a1628;
+      --bg-card:    #0f1f3d;
+      --accent:     #f0a500;
+      --accent2:    #e06c00;
+      --text-main:  #eaf0ff;
+      --text-muted: #7a90b8;
+      --border:     rgba(240,165,0,0.18);
+      --safe-top:   env(safe-area-inset-top, 0px);
+      --safe-bot:   env(safe-area-inset-bottom, 0px);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── SPLASH SCREEN ── */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-deep);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      z-index: 9999;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #splash.hide {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      width: 90px;
+      height: 90px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 60px rgba(240,165,0,0.4);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 40px rgba(240,165,0,0.3); }
+      50%       { box-shadow: 0 0 80px rgba(240,165,0,0.6); }
+    }
+
+    .splash-logo svg { width: 48px; height: 48px; }
+
+    .splash-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+    }
+
+    .splash-title span { color: var(--accent); }
+
+    .splash-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .splash-loader {
+      width: 140px;
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .splash-loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      animation: load 1.8s ease-in-out forwards;
+    }
+
+    @keyframes load {
+      0%   { width: 0%; }
+      60%  { width: 75%; }
+      100% { width: 100%; }
+    }
+
+    /* ── MAIN SHELL ── */
+    #shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-deep);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    #shell.show { opacity: 1; }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 14px) 18px 14px;
+      background: var(--bg-mid);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-icon svg { width: 20px; height: 20px; }
+
+    .topbar-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--text-main);
+    }
+
+    .topbar-name span { color: var(--accent); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      color: var(--text-muted);
+    }
+
+    .btn-icon:active { transform: scale(0.93); background: rgba(240,165,0,0.15); color: var(--accent); }
+
+    .btn-icon svg { width: 18px; height: 18px; }
+
+    /* ── STATUS BAR ── */
+    .statusbar {
+      padding: 6px 18px;
+      background: var(--bg-mid);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .statusbar-url {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'DM Sans', monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3ecf8e;
+      margin-left: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px rgba(62,207,142,0.6);
+      animation: blink 3s ease-in-out infinite;
+    }
+
+    .status-dot.offline { background: #e05252; box-shadow: 0 0 6px rgba(224,82,82,0.6); }
+
+    @keyframes blink {
+      0%,100% { opacity:1; } 50% { opacity:0.4; }
+    }
+
+    /* ── WEBVIEW WRAPPER ── */
+    #frame-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    #webview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    /* ── LOADING OVERLAY ── */
+    #frame-loading {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-deep);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 10;
+      transition: opacity 0.4s ease;
+    }
+
+    #frame-loading.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .frame-spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid rgba(240,165,0,0.15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .frame-loading-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ── ERROR STATE ── */
+    #error-state {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: var(--bg-deep);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 40px;
+      z-index: 20;
+      text-align: center;
+    }
+
+    #error-state.show { display: flex; }
+
+    .error-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: rgba(224,82,82,0.12);
+      border: 1px solid rgba(224,82,82,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e05252;
+    }
+
+    .error-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .error-msg {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .btn-retry {
+      margin-top: 8px;
+      padding: 13px 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 15px;
+      color: #060d1a;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn-retry:active { transform: scale(0.95); opacity: 0.9; }
+
+    /* ── BOTTOM BAR ── */
+    .bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 10px 10px calc(var(--safe-bot) + 10px);
+      background: var(--bg-mid);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .bb-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      color: var(--text-muted);
+      min-width: 60px;
+    }
+
+    .bb-btn:active { transform: scale(0.93); background: rgba(240,165,0,0.1); color: var(--accent); }
+    .bb-btn svg { width: 22px; height: 22px; }
+    .bb-btn span { font-size: 10px; font-weight: 500; letter-spacing: 0.3px; }
+
+    /* Progress bar on top of webview */
+    #progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      z-index: 5;
+      transition: width 0.3s ease, opacity 0.4s ease;
+      border-radius: 0 3px 3px 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SPLASH ── -->
+<div id="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 14C8 11.8 9.8 10 12 10H36C38.2 10 40 11.8 40 14V30C40 32.2 38.2 34 36 34H12C9.8 34 8 32.2 8 30V14Z" stroke="#060d1a" stroke-width="2.5"/>
+      <path d="M8 14L24 24L40 14" stroke="#060d1a" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="36" cy="34" r="8" fill="#060d1a"/>
+      <path d="M32 34L35 37L40 31" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div>
+    <div class="splash-title">Sonne <span>Correo</span></div>
+    <div class="splash-sub">sonnemexico.com.mx</div>
+  </div>
+  <div class="splash-loader"><div class="splash-loader-bar" id="loader-bar"></div></div>
+</div>
+
+<!-- ── MAIN SHELL ── -->
+<div id="shell">
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-icon">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 5C3 3.9 3.9 3 5 3H15C16.1 3 17 3.9 17 5V13C17 14.1 16.1 15 15 15H5C3.9 15 3 14.1 3 13V5Z" stroke="#060d1a" stroke-width="1.5"/>
+          <path d="M3 5L10 10L17 5" stroke="#060d1a" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="topbar-name">Sonne <span>Correo</span></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="btn-icon" id="btn-reload" title="Recargar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="statusbar">
+    <div class="statusbar-url" id="url-display">correo.sonnemexico.com.mx</div>
+    <div class="status-dot" id="status-dot"></div>
+  </div>
+
+  <!-- Frame Wrap -->
+  <div id="frame-wrap">
+    <div id="progress-bar"></div>
+
+    <!-- Loading overlay -->
+    <div id="frame-loading">
+      <div class="frame-spinner"></div>
+      <div class="frame-loading-text">Cargando tu correo…</div>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-state">
+      <div class="error-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="error-title">Sin conexión</div>
+      <div class="error-msg">No se pudo cargar el servidor de correo. Verifica tu conexión a internet e intenta de nuevo.</div>
+      <button class="btn-retry" id="btn-retry">Intentar de nuevo</button>
+    </div>
+
+    <!-- The actual iframe webview -->
+    <iframe
+      id="webview"
+      src="https://correo.sonnemexico.com.mx"
+      title="Correo Sonne México"
+      allowfullscreen
+      sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-top-navigation allow-modals"
+    ></iframe>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="bottombar">
+    <div class="bb-btn" id="btn-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>Atrás</span>
+    </div>
+    <div class="bb-btn" id="btn-forward">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+      <span>Adelante</span>
+    </div>
+    <div class="bb-btn" id="btn-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>Inicio</span>
+    </div>
+    <div class="bb-btn" id="btn-open">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      <span>Abrir</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const MAIL_URL = 'https://correo.sonnemexico.com.mx';
+
+  const splash       = document.getElementById('splash');
+  const shell        = document.getElementById('shell');
+  const webview      = document.getElementById('webview');
+  const frameLoading = document.getElementById('frame-loading');
+  const errorState   = document.getElementById('error-state');
+  const statusDot    = document.getElementById('status-dot');
+  const urlDisplay   = document.getElementById('url-display');
+  const progressBar  = document.getElementById('progress-bar');
+
+  // ── Splash timing ──
+  setTimeout(() => {
+    splash.classList.add('hide');
+    shell.classList.add('show');
+  }, 2000);
+
+  // ── Progress bar animation ──
+  function startProgress() {
+    progressBar.style.opacity = '1';
+    progressBar.style.width = '0%';
+    let p = 0;
+    const iv = setInterval(() => {
+      p += Math.random() * 18;
+      if (p > 85) { clearInterval(iv); p = 85; }
+      progressBar.style.width = p + '%';
+    }, 300);
+    return iv;
+  }
+
+  function finishProgress() {
+    progressBar.style.width = '100%';
+    setTimeout(() => { progressBar.style.opacity = '0'; progressBar.style.width = '0%'; }, 500);
+  }
+
+  let progressInterval = startProgress();
+
+  // ── iframe events ──
+  webview.addEventListener('load', () => {
+    clearInterval(progressInterval);
+    finishProgress();
+    frameLoading.classList.add('done');
+    errorState.classList.remove('show');
+    statusDot.classList.remove('offline');
+    try {
+      const src = webview.contentWindow?.location?.href;
+      if (src && src !== 'about:blank') {
+        const short = src.replace('https://', '').replace('http://', '').split('/')[0];
+        urlDisplay.textContent = short;
+      }
+    } catch(e) {}
+  });
+
+  webview.addEventListener('error', () => {
+    clearInterval(progressInterval);
+    finishProgress();
+    frameLoading.classList.add('done');
+    errorState.classList.add('show');
+    statusDot.classList.add('offline');
+  });
+
+  // Timeout fallback — if 15s pass and still loading
+  setTimeout(() => {
+    if (!frameLoading.classList.contains('done')) {
+      clearInterval(progressInterval);
+      finishProgress();
+      frameLoading.classList.add('done');
+      // Don't show error — some webmails block iframe detection but still load
+    }
+  }, 15000);
+
+  // ── Buttons ──
+  document.getElementById('btn-reload').addEventListener('click', () => {
+    frameLoading.classList.remove('done');
+    errorState.classList.remove('show');
+    progressInterval = startProgress();
+    webview.src = webview.src;
+  });
+
+  document.getElementById('btn-retry').addEventListener('click', () => {
+    errorState.classList.remove('show');
+    frameLoading.classList.remove('done');
+    progressInterval = startProgress();
+    webview.src = MAIL_URL;
+  });
+
+  document.getElementById('btn-home').addEventListener('click', () => {
+    frameLoading.classList.remove('done');
+    progressInterval = startProgress();
+    webview.src = MAIL_URL;
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    try { webview.contentWindow?.history.back(); } catch(e) {}
+  });
+
+  document.getElementById('btn-forward').addEventListener('click', () => {
+    try { webview.contentWindow?.history.forward(); } catch(e) {}
+  });
+
+  document.getElementById('btn-open').addEventListener('click', () => {
+    window.open(MAIL_URL, '_blank');
+  });
+
+  // ── Network status ──
+  window.addEventListener('offline', () => statusDot.classList.add('offline'));
+  window.addEventListener('online',  () => statusDot.classList.remove('offline'));
+
+  // ── Service Worker Registration ──
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      console.log('Service Worker registered ✓');
+    }).catch(err => console.warn('SW registration failed:', err));
+  }
+</script>
+</body>
+</html>
